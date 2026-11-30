@@ -178,7 +178,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
             raise AssertionError(error_msg)
 
     def test_password_field_have_lower_upper_case_letters_and_numbers(self):
-        self.form_data["password"] = "abc123"  # noqa: S105
+        self.form_data["password"] = "abc123"
         url = reverse("authors:register_create")
 
         response = self.client.post(
@@ -205,7 +205,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
 
         # Test if password is in context form errors
 
-        self.form_data["password"] = "@A123abc123"  # noqa: S105
+        self.form_data["password"] = "@A123abc123"
         url = reverse("authors:register_create")
 
         response = self.client.post(
@@ -221,7 +221,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
             raise AssertionError(error_msg)
 
     def test_password_and_password_confirmation_are_equal(self):
-        self.form_data["password"] = "@A123abc123"  # noqa: S105
+        self.form_data["password"] = "@A123abc123"
         self.form_data["password2"] = "@A123abc1234"
 
         url = reverse("authors:register_create")
@@ -247,7 +247,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
 
         # Test when passwords are equal
 
-        self.form_data["password"] = "@A123abc123"  # noqa: S105
+        self.form_data["password"] = "@A123abc123"
         self.form_data["password2"] = "@A123abc123"
 
         url = reverse("authors:register_create")
@@ -305,7 +305,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
         url = reverse("authors:register_create")
 
         username = "test_user"
-        password = "Safepass!@21"  # noqa: S105
+        password = "Safepass!@21"
 
         self.form_data.update(
             {

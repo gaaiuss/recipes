@@ -69,6 +69,8 @@ ignore = [
     "PGH003", # Use specific rule codes when ignoring type issues.
     "PLR0917", # Too many positional arguments (12 > 5).
     "RUF012", # Checks for mutable default values in class attributes.
+    "S105", # Hard coded password.
+    "S106", # Hard coded password on function argument.
 ]
 
 [tool.ruff.lint.per-file-ignores]

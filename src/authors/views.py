@@ -114,10 +114,16 @@ def login_create(request: HttpRequest) -> HttpResponseRedirect:
 )
 def logout(request: HttpRequest) -> HttpResponseRedirect:
     if not request.POST:
+        msg = "Invalid logout method"
+        messages.error(request=request, message=msg)
         return redirect(reverse("authors:login"))
 
     if request.POST.get("username") != request.user.username:
+        msg = "User trying to logout is not the current user logged in"
+        messages.error(request=request, message=msg)
         return redirect(reverse("authors:login"))
 
+    msg = "Successfully logged out"
+    messages.success(request=request, message=msg)
     django_logout(request=request)
     return redirect(reverse("authors:login"))

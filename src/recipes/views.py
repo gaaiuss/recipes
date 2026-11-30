@@ -38,13 +38,7 @@ def home(request: HttpRequest) -> HttpResponse:
 def category(request: HttpRequest, category_id: int) -> HttpResponse:
     recipes = get_list_or_404(Recipe, category__id=category_id, is_published=True)
 
-    recipe = recipes[0]
-
-    if recipe.category is not None:
-        category_name = f"{recipe.category.name} - Category"
-    else:
-        msg = "Category does not exists"
-        raise Http404(msg)
+    category_name = f"{recipes[0].category.name} - Category"  # type: ignore
 
     page_object, pagination_range = make_pagination(
         request=request,

@@ -14,16 +14,6 @@ if TYPE_CHECKING:
 
 @pytest.mark.functional_test
 class AuthorsRegisterTest(AuthorsBaseTest):
-    def get_web_element_by_placeholder(
-        self,
-        web_element: WebElement,
-        placeholder: str,
-    ) -> WebElement:
-        return web_element.find_element(
-            By.XPATH,
-            f"//input[@placeholder='{placeholder}']",
-        )
-
     def fill_form_dummy_data(self, form: WebElement) -> None:
         fields = form.find_elements(By.TAG_NAME, "input")
 

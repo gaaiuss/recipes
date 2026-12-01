@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from authors.forms import LoginForm, RegisterForm
+from authors.forms.recipe_form import AuthorRecipeForm
 from recipes.models import Recipe
 
 if TYPE_CHECKING:
@@ -129,12 +130,8 @@ def logout(request: HttpRequest) -> HttpResponseRedirect:
     return redirect(reverse("authors:login"))
 
 
-# This is a restricted view as you need to be logged in to logout.
 @login_required(
     login_url="authors:login",
-    # This is the location that you will be redirected after you login.
-    # The next word redirects the user to the location that he tried to access
-    # before, when it was not logged in.
     redirect_field_name="next",
 )
 def dashboard(request: HttpRequest) -> HttpResponse:
@@ -143,6 +140,33 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 
     context = {
         "recipes": recipes,
+    }
+
+    return render(request=request, template_name=template_name, context=context)
+
+
+@login_required(
+    login_url="authors:login",
+    redirect_field_name="next",
+)
+def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
+    template_name = "authors/pages/dashboard_recipe.html"
+    recipe = Recipe.objects.filter(
+        is_published=False,
+        author=request.user,
+        pk=recipe_id,
+    ).first()
+
+    if not recipe:
+        raise Http404
+
+    form = AuthorRecipeForm(
+        data=request.POST or None,
+        instance=recipe,
+    )
+
+    context = {
+        "form": form,
     }
 
     return render(request=request, template_name=template_name, context=context)

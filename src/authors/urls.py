@@ -22,6 +22,11 @@ urlpatterns = [
     ),
     path("logout/", views.logout, name="logout"),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path(
+        "dashboard/recipe/<int:recipe_id>/edit/",
+        views.dashboard_recipe_edit,
+        name="dashboard_recipe_edit",
+    ),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

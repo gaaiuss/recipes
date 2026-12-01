@@ -381,6 +381,30 @@ h6 {
   margin: 1rem 0;
 }
 
+.authors-dashboard-container {
+  max-width: 64rem;
+  text-align: left;
+  padding: var(--spacing-gutter-medium);
+  margin: 0 auto;
+}
+
+.authors-dashboard-container h3,
+.authors-dashboard-container p,
+.authors-dashboard-container ul {
+  margin: 1rem 0;
+  list-style: none;
+}
+
+.authors-dashboard-container a {
+  text-decoration: none;
+  transition: all 100ms ease-in-out;
+  color: var(--color-primary);
+}
+
+.authors-dashboard-container a:hover {
+  filter: brightness(0.8);
+}
+
 /* ------------------------------- Messages ------------------------------- */
 .message {
   padding: 1rem;

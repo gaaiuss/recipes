@@ -80,7 +80,6 @@ def login_create(request: HttpRequest) -> HttpResponseRedirect:
         raise Http404
 
     form = LoginForm(request.POST)
-    login_url = reverse("authors:login")
 
     if form.is_valid():
         authenticated_user = authenticate(
@@ -101,7 +100,7 @@ def login_create(request: HttpRequest) -> HttpResponseRedirect:
         msg = "Invalid username or password."
         messages.error(request=request, message=msg)
 
-    return redirect(login_url)
+    return redirect(reverse("authors:dashboard"))
 
 
 # This is a restricted view as you need to be logged in to logout.
@@ -127,3 +126,17 @@ def logout(request: HttpRequest) -> HttpResponseRedirect:
     messages.success(request=request, message=msg)
     django_logout(request=request)
     return redirect(reverse("authors:login"))
+
+
+# This is a restricted view as you need to be logged in to logout.
+@login_required(
+    login_url="authors:login",
+    # This is the location that you will be redirected after you login.
+    # The next word redirects the user to the location that he tried to access
+    # before, when it was not logged in.
+    redirect_field_name="next",
+)
+def dashboard(request: HttpRequest) -> HttpResponse:
+    template_name = "authors/pages/dashboard.html"
+
+    return render(request=request, template_name=template_name)

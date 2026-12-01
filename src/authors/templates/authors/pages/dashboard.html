@@ -8,6 +8,21 @@
 
     {% include 'authors/partials/_login_message.html' %}
     
+    <div class="authors-dashboard-container">
+      <h3>Your recipes</h3>
+
+      <ul>
+        
+        {% for recipe in recipes %}
+          <li>
+            <a href="#">{{ recipe.title }}</a>
+          </li>
+        {% empty %}
+          <p>You do not have any recipes registered, please create one!</p>
+        {% endfor %}
+          
+      </ul>
+    </div>
   </div>
 
   {% include 'global/partials/_message.html' %}

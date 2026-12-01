@@ -11,8 +11,10 @@
   </div>
 
   {% include 'global/partials/_message.html' %}
-
-  {% include 'global/partials/_form.html' %}
+  
+  {% if not user.is_authenticated %}
+      {% include 'global/partials/_form.html' %}
+  {% endif %}
 
 {% endblock content %}
   

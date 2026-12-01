@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from authors.forms import LoginForm, RegisterForm
+from recipes.models import Recipe
 
 if TYPE_CHECKING:
     from django.http import HttpRequest, HttpResponse
@@ -138,5 +139,10 @@ def logout(request: HttpRequest) -> HttpResponseRedirect:
 )
 def dashboard(request: HttpRequest) -> HttpResponse:
     template_name = "authors/pages/dashboard.html"
+    recipes = Recipe.objects.filter(is_published=False, author=request.user)
 
-    return render(request=request, template_name=template_name)
+    context = {
+        "recipes": recipes,
+    }
+
+    return render(request=request, template_name=template_name, context=context)

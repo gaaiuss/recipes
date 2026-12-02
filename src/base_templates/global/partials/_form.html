@@ -1,12 +1,21 @@
 <div class="main-content container">
-  <form class="main-form" action="{{ form_action }}" method="POST">
+  <form 
+    class="main-form" 
+    action="{{ form_action }}" 
+    method="POST"
+    {% comment %} You always need to inform this when you have a form that handles files {% endcomment %}
+    enctype="multipart/form-data"
+  >
     {% csrf_token %}
 
     <div class="form-content form-content-grid">
 
       {% for field in form %}
-        <div class="form-group">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="form-group {{ field.field.widget.attrs.class }}">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }}
+          </label>
+
           {{ field }}
           
           {% if field.help_text %}
@@ -16,6 +25,13 @@
           {{ field.errors }}
             
         </div>
+        
+        {% if field.name == "cover" and field.value.url %}
+          <div class="span-2">
+            <img src="{{ field.value.url }}" alt="Cover of {{ recipe.title }}">
+          </div>
+        {% endif %}
+          
       {% endfor %}
 
     </div>

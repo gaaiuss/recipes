@@ -162,8 +162,27 @@ def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
 
     form = AuthorRecipeForm(
         data=request.POST or None,
+        files=request.FILES or None,
         instance=recipe,
     )
+
+    if form.is_valid():
+        # Here we guarantee that the form is valid and we can try to save it.
+
+        # We say try because there are some required fields that need to be
+        # filled before saving, so we will do it in the following way
+        recipe = form.save(commit=False)
+
+        recipe.author = request.user
+        recipe.preparation_steps_is_html = False
+        recipe.is_published = False
+
+        recipe.save()  # Now we can safelly save the data on our database.
+
+        msg = "Recipe saved successfully!"
+        messages.success(request=request, message=msg)
+
+        return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe_id,)))
 
     context = {
         "form": form,

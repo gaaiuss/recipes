@@ -68,6 +68,19 @@ h6 {
   font-family: var(--font-headings);
 }
 
+img {
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
 .main-header-container {
   background: var(--color-primary-dark);
 }
@@ -316,9 +329,15 @@ h6 {
 .center {
   text-align: center;
 }
+
+.left {
+  text-align: left;
+}
+
 .m-x {
   margin: 0 var(--spacing-gutter-medium);
 }
+
 .m-y {
   margin: var(--spacing-gutter-medium) 0;
 }
@@ -343,7 +362,9 @@ h6 {
   color: var(--color-error-dark);
 }
 
-.form-content input {
+.form-content input,
+.form-content textarea,
+.form-content select {
   width: 100%;
   padding: 1rem;
   border-radius: 0.4rem;
@@ -372,8 +393,16 @@ h6 {
   font-size: 1.6rem;
 }
 
+.plaintext-button:hover {
+  color: var(--color-primary-hover);
+}
+
 .inline-form {
   display: inline;
+}
+
+.span-2 {
+  grid-column: span 2;
 }
 
 /* -------------------------------- Authors ------------------------------- */

@@ -2,16 +2,18 @@
   <div class="login-message">
     You are logged in as {{ request.user.username }}.
 
+    <a class="generic-link" href="{% url 'authors:dashboard' %}">See your recipes</a>
+
     {% comment %} Here whe could use a simple link to make the logout, but instead we
     will use a form to send a csrf token to prevent a csrf attack in our
     application {% endcomment %}
-    {% comment %} Click <a href="{% url 'authors:logout' %}">here</a> to logout. {% endcomment %}
-
-      
+    {% comment %} Click <a href="{% url 'authors:logout' %}">here</a> to logout. {% endcomment %}  
     <form class="inline-form" action="{% url 'authors:logout' %}" method="POST">
       {% csrf_token %}
       <input type="hidden" name="username" value="{{ request.user.username }}">
-      <button class="plaintext-button" type="submit">Logout</button>
+      or
+      <button class="plaintext-button" type="submit">click here</button>
+      to logout.
     </form>
       
   </div>

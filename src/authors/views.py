@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.text import slugify
 
 from authors.forms import LoginForm, RegisterForm
 from authors.forms.recipe_form import AuthorRecipeForm
@@ -168,6 +169,7 @@ def dashboard_recipe_create(request: HttpRequest) -> HttpResponse:
         recipe.author = request.user
         recipe.preparation_steps_is_html = False
         recipe.is_published = False
+        recipe.slug = slugify(recipe.title)
 
         recipe.save()  # Now we can safelly save the data on our database.
 
@@ -179,6 +181,7 @@ def dashboard_recipe_create(request: HttpRequest) -> HttpResponse:
     context = {
         "form": form,
         "title": title,
+        "form_action": reverse("authors:dashboard_recipe_create"),
     }
 
     return render(request=request, template_name=template_name, context=context)
@@ -231,3 +234,28 @@ def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
     }
 
     return render(request=request, template_name=template_name, context=context)
+
+
+@login_required(
+    login_url="authors:login",
+    redirect_field_name="next",
+)
+def dashboard_recipe_delete(request: HttpRequest) -> HttpResponse:
+    if not request.POST:
+        raise Http404
+
+    recipe_id = request.POST.get("id")
+
+    recipe = Recipe.objects.filter(
+        is_published=False,
+        author=request.user,
+        pk=recipe_id,
+    ).first()
+
+    if not recipe:
+        raise Http404
+
+    recipe.delete()
+    messages.success(request=request, message="Recipe deleted successfully!")
+
+    return redirect(reverse("authors:dashboard"))

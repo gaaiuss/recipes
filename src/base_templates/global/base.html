@@ -1,3 +1,5 @@
+{% load static %}
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -16,5 +18,8 @@
     </main>
 
     {% include 'global/partials/_footer.html' %}
+
+    <script src="{% static 'global/js/scripts.js' %}"></script>
+
   </body>
 </html>

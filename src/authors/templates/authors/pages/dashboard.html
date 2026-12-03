@@ -7,6 +7,8 @@
     <h2>Dashboard - {{ user }}</h2>
 
     {% include 'authors/partials/_login_message.html' %}
+
+    {% include 'global/partials/_message.html' %}
     
     <div class="authors-dashboard-container">
       <h3>Your recipes</h3>
@@ -23,6 +25,16 @@
             <a href="{% url 'authors:dashboard_recipe_edit' recipe.id %}">
               {{ recipe.title }}
             </a>
+            ---
+            <form 
+              action="{% url 'authors:dashboard_recipe_delete' %}" 
+              class="inline-form form-delete" 
+              method="POST"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="id" value="{{ recipe.id }}">
+              <button class="plaintext-button" type="submit">❌</button>
+            </form>
           </li>
         {% empty %}
           <p>You do not have any recipes registered, please create one!</p>
@@ -31,8 +43,6 @@
       </ul>
     </div>
   </div>
-
-  {% include 'global/partials/_message.html' %}
 
 {% endblock content %}
   

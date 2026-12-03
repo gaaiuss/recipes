@@ -27,6 +27,11 @@ urlpatterns = [
         views.dashboard_recipe_edit,
         name="dashboard_recipe_edit",
     ),
+    path(
+        "dashboard/recipe/create/",
+        views.dashboard_recipe_create,
+        name="dashboard_recipe_create",
+    ),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

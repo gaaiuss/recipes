@@ -149,21 +149,13 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     login_url="authors:login",
     redirect_field_name="next",
 )
-def dashboard_recipe_create(request: HttpRequest, recipe_id: int) -> HttpResponse:
+def dashboard_recipe_create(request: HttpRequest) -> HttpResponse:
     template_name = "authors/pages/dashboard_recipe.html"
-    recipe = Recipe.objects.filter(
-        is_published=False,
-        author=request.user,
-        pk=recipe_id,
-    ).first()
-
-    if not recipe:
-        raise Http404
+    title = "Create Recipe"
 
     form = AuthorRecipeForm(
         data=request.POST or None,
         files=request.FILES or None,
-        instance=recipe,
     )
 
     if form.is_valid():
@@ -182,10 +174,11 @@ def dashboard_recipe_create(request: HttpRequest, recipe_id: int) -> HttpRespons
         msg = "Recipe saved successfully!"
         messages.success(request=request, message=msg)
 
-        return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe_id,)))
+        return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe.id,)))
 
     context = {
         "form": form,
+        "title": title,
     }
 
     return render(request=request, template_name=template_name, context=context)
@@ -197,6 +190,8 @@ def dashboard_recipe_create(request: HttpRequest, recipe_id: int) -> HttpRespons
 )
 def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
     template_name = "authors/pages/dashboard_recipe.html"
+    title = "Edit Recipe"
+
     recipe = Recipe.objects.filter(
         is_published=False,
         author=request.user,
@@ -232,6 +227,7 @@ def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
 
     context = {
         "form": form,
+        "title": title,
     }
 
     return render(request=request, template_name=template_name, context=context)

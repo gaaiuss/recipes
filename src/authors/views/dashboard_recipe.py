@@ -1,15 +1,28 @@
 from typing import Any
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
 
 from authors.forms.recipe_form import AuthorRecipeForm
 from recipes.models import Recipe
 
 
+@method_decorator(
+    # This is a restricted view as you need to be logged in to logout.
+    login_required(
+        login_url="authors:login",
+        # This is the location that you will be redirected after you login.
+        # The next word redirects the user to the location that he tried to access
+        # before, when it was not logged in.
+        redirect_field_name="next",
+    ),
+    name="dispatch",
+)
 class DashboardRecipe(View):
     def get_recipe(self, recipe_id: int | None = None) -> Recipe | None:
         recipe = None

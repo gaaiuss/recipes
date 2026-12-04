@@ -50,7 +50,7 @@ class DashboardRecipe(View):
             context=context,
         )
 
-    def get(self, request: HttpResponse, recipe_id: int | None = None) -> HttpResponse:
+    def get(self, request: HttpResponse, recipe_id: int | None = None) -> HttpResponse:  # noqa: ARG002
         template_name = "authors/pages/dashboard_recipe.html"
         title = "Edit Recipe"
         recipe = self.get_recipe(recipe_id)

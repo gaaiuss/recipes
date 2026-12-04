@@ -11,10 +11,10 @@ from recipes.models import Recipe
 
 
 class DashboardRecipe(View):
-    def get_recipe(self, recipe_id: int) -> Recipe | None:
+    def get_recipe(self, recipe_id: int | None = None) -> Recipe | None:
         recipe = None
 
-        if recipe_id:
+        if recipe_id is not None:
             recipe = Recipe.objects.filter(
                 is_published=False,
                 author=self.request.user,
@@ -37,7 +37,7 @@ class DashboardRecipe(View):
             context=context,
         )
 
-    def get(self, request: HttpResponse, recipe_id: int) -> HttpResponse:
+    def get(self, request: HttpResponse, recipe_id: int | None = None) -> HttpResponse:
         template_name = "authors/pages/dashboard_recipe.html"
         title = "Edit Recipe"
         recipe = self.get_recipe(recipe_id)
@@ -50,7 +50,7 @@ class DashboardRecipe(View):
 
         return self.render_recipe(template_name=template_name, context=context)
 
-    def post(self, request: HttpRequest, recipe_id: int) -> HttpResponse:
+    def post(self, request: HttpRequest, recipe_id: int | None = None) -> HttpResponse:
         template_name = "authors/pages/dashboard_recipe.html"
         title = "Edit Recipe"
 
@@ -77,7 +77,7 @@ class DashboardRecipe(View):
             msg = "Recipe saved successfully!"
             messages.success(request=request, message=msg)
 
-            return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe_id,)))
+            return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe.id,)))
 
         context = {
             "form": form,

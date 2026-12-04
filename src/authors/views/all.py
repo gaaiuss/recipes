@@ -10,7 +10,6 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from authors.forms import LoginForm, RegisterForm
-from authors.forms.recipe_form import AuthorRecipeForm
 from recipes.models import Recipe
 
 if TYPE_CHECKING:
@@ -140,95 +139,6 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 
     context = {
         "recipes": recipes,
-    }
-
-    return render(request=request, template_name=template_name, context=context)
-
-
-@login_required(
-    login_url="authors:login",
-    redirect_field_name="next",
-)
-def dashboard_recipe_create(request: HttpRequest) -> HttpResponse:
-    template_name = "authors/pages/dashboard_recipe.html"
-    title = "Create Recipe"
-
-    form = AuthorRecipeForm(
-        data=request.POST or None,
-        files=request.FILES or None,
-    )
-
-    if form.is_valid():
-        # Here we guarantee that the form is valid and we can try to save it.
-
-        # We say try because there are some required fields that need to be
-        # filled before saving, so we will do it in the following way
-        recipe = form.save(commit=False)
-
-        recipe.author = request.user
-        recipe.preparation_steps_is_html = False
-        recipe.is_published = False
-
-        recipe.save()  # Now we can safelly save the data on our database.
-
-        msg = "Recipe saved successfully!"
-        messages.success(request=request, message=msg)
-
-        return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe.id,)))
-
-    context = {
-        "form": form,
-        "title": title,
-        "form_action": reverse("authors:dashboard_recipe_create"),
-    }
-
-    return render(request=request, template_name=template_name, context=context)
-
-
-@login_required(
-    login_url="authors:login",
-    redirect_field_name="next",
-)
-def dashboard_recipe_edit(request: HttpRequest, recipe_id: int) -> HttpResponse:
-    template_name = "authors/pages/dashboard_recipe.html"
-    title = "Edit Recipe"
-
-    recipe = Recipe.objects.filter(
-        is_published=False,
-        author=request.user,
-        pk=recipe_id,
-    ).first()
-
-    if not recipe:
-        raise Http404
-
-    form = AuthorRecipeForm(
-        data=request.POST or None,
-        files=request.FILES or None,
-        instance=recipe,
-    )
-
-    if form.is_valid():
-        # Here we guarantee that the form is valid and we can try to save it.
-
-        # We say try because there are some required fields that need to be
-        # filled before saving, so we will do it in the following way
-        recipe = form.save(commit=False)
-
-        recipe.author = request.user
-        recipe.preparation_steps_is_html = False
-        recipe.is_published = False
-
-        recipe.save()  # Now we can safelly save the data on our database.
-
-        msg = "Recipe saved successfully!"
-        messages.success(request=request, message=msg)
-
-        return redirect(reverse("authors:dashboard_recipe_edit", args=(recipe_id,)))
-
-    context = {
-        "form": form,
-        "title": title,
     }
 
     return render(request=request, template_name=template_name, context=context)

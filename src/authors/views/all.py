@@ -142,28 +142,3 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     }
 
     return render(request=request, template_name=template_name, context=context)
-
-
-@login_required(
-    login_url="authors:login",
-    redirect_field_name="next",
-)
-def dashboard_recipe_delete(request: HttpRequest) -> HttpResponse:
-    if not request.POST:
-        raise Http404
-
-    recipe_id = request.POST.get("id")
-
-    recipe = Recipe.objects.filter(
-        is_published=False,
-        author=request.user,
-        pk=recipe_id,
-    ).first()
-
-    if not recipe:
-        raise Http404
-
-    recipe.delete()
-    messages.success(request=request, message="Recipe deleted successfully!")
-
-    return redirect(reverse("authors:dashboard"))

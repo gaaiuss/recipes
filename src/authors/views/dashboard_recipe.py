@@ -98,3 +98,26 @@ class DashboardRecipe(View):
         }
 
         return self.render_recipe(template_name=template_name, context=context)
+
+
+@method_decorator(
+    # This is a restricted view as you need to be logged in to logout.
+    login_required(
+        login_url="authors:login",
+        # This is the location that you will be redirected after you login.
+        # The next word redirects the user to the location that he tried to access
+        # before, when it was not logged in.
+        redirect_field_name="next",
+    ),
+    name="dispatch",
+)
+class DashboardRecipeDelete(DashboardRecipe):
+    def post(self, *args: Any, **kwargs: Any) -> HttpResponse:  # noqa: ANN401, ARG002
+        recipe = self.get_recipe(self.request.POST.get("id"))  # type: ignore
+
+        if recipe is not None:
+            recipe.delete()
+
+        messages.success(request=self.request, message="Recipe deleted successfully!")
+
+        return redirect(reverse("authors:dashboard"))

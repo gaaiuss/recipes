@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
 from django.urls import reverse
+from django.utils.text import slugify
 
 
 class Category(models.Model):
@@ -33,6 +34,12 @@ class Recipe(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    def save(self, *args, **kwargs) -> None:  # type: ignore  # noqa: ANN002, ANN003
+        if not self.slug:
+            self.slug = slugify(self.title)
+
+        return super().save(*args, **kwargs)
 
     def get_absolute_url(self) -> str:
         return reverse("recipes:recipe", args=(self.id,))  # type: ignore

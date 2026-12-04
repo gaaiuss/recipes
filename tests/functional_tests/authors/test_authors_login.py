@@ -35,7 +35,10 @@ class AuthorsLoginTest(AuthorsBaseTest):
         self.user_login_setup(username=user.username, password=string_pass)  # type: ignore
 
         # User sees the successful login message
-        desired_msg = f"You are logged in as {user.username}. Logout"
+        desired_msg = (
+            f"You are logged in as {user.username}. See your recipes"
+            " or click here to logout."
+        )
         body_text = self.browser.find_element(By.TAG_NAME, "body").text
 
         if desired_msg not in body_text:

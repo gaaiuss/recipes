@@ -34,7 +34,7 @@ urlpatterns = [
     ),
     path(
         "dashboard/recipe/<int:recipe_id>/edit/",
-        views.dashboard_recipe_edit,
+        views.DashboardRecipe.as_view(),
         name="dashboard_recipe_edit",
     ),
 ]

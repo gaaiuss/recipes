@@ -39,6 +39,7 @@ class RecipeListViewBase(ListView):
             {
                 "recipes": page_object,
                 "pagination_range": pagination_range,
+                "title": "Home",
             },
         )
         return context

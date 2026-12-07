@@ -1,15 +1,17 @@
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_list_or_404, get_object_or_404, render
+from django.views.generic import ListView
 from dotenv import load_dotenv
 
 from recipes.models import Recipe
 from utils.pagination import make_pagination
 
 if TYPE_CHECKING:
+    from django.db.models.query import QuerySet
     from django.http import HttpRequest, HttpResponse
 
 load_dotenv()
@@ -17,22 +19,33 @@ load_dotenv()
 PER_PAGE = int(os.environ.get("PER_PAGE", "6"))
 
 
-def home(request: HttpRequest) -> HttpResponse:
-    recipes = Recipe.objects.filter(is_published=True).order_by("-id")
+class RecipeListViewBase(ListView):
+    model = Recipe
+    context_object_name = "recipes"
+    ordering = ["-id"]
 
-    page_object, pagination_range = make_pagination(
-        request=request,
-        queryset=recipes,
-        per_page=PER_PAGE,
-    )
+    def get_queryset(self) -> QuerySet[Any, Any]:
+        qs = super().get_queryset()
+        return qs.filter(is_published=True)
 
-    context = {
-        "recipes": page_object,
-        "pagination_range": pagination_range,
-        "title": "Home",
-    }
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:  # noqa: ANN401
+        context = super().get_context_data(**kwargs)
+        page_object, pagination_range = make_pagination(
+            request=self.request,
+            queryset=context.get("recipes"),  # type: ignore
+            per_page=PER_PAGE,
+        )
+        context.update(
+            {
+                "recipes": page_object,
+                "pagination_range": pagination_range,
+            },
+        )
+        return context
 
-    return render(request, "recipes/pages/index.html", context)
+
+class RecipeListViewHome(RecipeListViewBase):
+    template_name = "recipes/pages/index.html"
 
 
 def category(request: HttpRequest, category_id: int) -> HttpResponse:

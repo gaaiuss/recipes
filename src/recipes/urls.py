@@ -8,7 +8,7 @@ app_name = "recipes"
 
 # More specific above, more variable bellow.
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", views.RecipeListViewHome.as_view(), name="home"),
     path("recipes/search/", views.search, name="search"),
     path("recipes/category/<int:category_id>/", views.category, name="category"),
     path("recipes/recipe/<int:recipe_id>/", views.recipe_detail, name="recipe"),

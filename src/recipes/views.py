@@ -2,6 +2,7 @@ import os
 from typing import TYPE_CHECKING, Any
 
 from django.db.models import Q
+from django.db.models.query import QuerySet
 from django.http import Http404
 from django.shortcuts import get_list_or_404, get_object_or_404, render
 from django.views.generic import ListView
@@ -28,7 +29,7 @@ class RecipeListViewBase(ListView):
         qs = super().get_queryset()
         return qs.filter(is_published=True)
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:  # noqa: ANN401
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         page_object, pagination_range = make_pagination(
             request=self.request,
@@ -39,7 +40,6 @@ class RecipeListViewBase(ListView):
             {
                 "recipes": page_object,
                 "pagination_range": pagination_range,
-                "title": "Home",
             },
         )
         return context
@@ -48,11 +48,24 @@ class RecipeListViewBase(ListView):
 class RecipeListViewHome(RecipeListViewBase):
     template_name = "recipes/pages/index.html"
 
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "title": "Home",
+            },
+        )
+        return context
+
+
+class RecipeListViewCategory(RecipeListViewBase):
+    template_name = "recipes/pages/category.html"
+
 
 def category(request: HttpRequest, category_id: int) -> HttpResponse:
     recipes = get_list_or_404(Recipe, category__id=category_id, is_published=True)
 
-    category_name = f"{recipes[0].category.name} - Category"  # type: ignore
+    category_name = f"{recipes[0].category.name}"  # type: ignore
 
     page_object, pagination_range = make_pagination(
         request=request,

@@ -61,6 +61,49 @@ class RecipeListViewHome(RecipeListViewBase):
 class RecipeListViewCategory(RecipeListViewBase):
     template_name = "recipes/pages/category.html"
 
+    def get_queryset(self) -> QuerySet[Any, Any]:
+        qs = super().get_queryset()
+        return qs.filter(
+            category__id=self.kwargs.get("category_id"),
+        )
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        context.update(
+            {
+                "title": "Category",
+            },
+        )
+        return context
+
+
+class RecipeListViewSearch(RecipeListViewBase):
+    template_name = "recipes/pages/category.html"
+
+    def get_queryset(self) -> QuerySet[Any, Any]:
+        qs = super().get_queryset()
+        search_term = self.request.GET.get("q", "").strip()
+
+        return qs.filter(
+            Q(
+                Q(title__icontains=search_term) | Q(description__icontains=search_term),
+            ),
+        )
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+
+        search_term = self.request.GET.get("q", "").strip()
+
+        context.update(
+            {
+                "title": f"Search for '{search_term}'",
+                "search_term": search_term,
+                "additional_url_query": f"&q={search_term}",
+            },
+        )
+        return context
+
 
 def category(request: HttpRequest, category_id: int) -> HttpResponse:
     recipes = get_list_or_404(Recipe, category__id=category_id, is_published=True)

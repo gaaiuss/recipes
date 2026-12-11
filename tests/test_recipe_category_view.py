@@ -10,8 +10,8 @@ class RecipeCategoryViewTest(RecipeTestBase):
     def test_recipe_category_view_is_ok(self) -> None:
         view = resolve(reverse("recipes:category", kwargs={"category_id": 1000}))
 
-        if view.func is not views.category:
-            msg = f"{view.func} is not {views.category}"
+        if view.func.view_class is not views.RecipeListViewCategory:
+            msg = f"{view.func.view_class} is not {views.RecipeListViewCategory}"
             raise AssertionError(msg)
 
     def test_recipe_category_view_returns_404_if_no_recipes_found(self) -> None:

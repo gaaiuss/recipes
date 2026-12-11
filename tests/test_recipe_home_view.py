@@ -10,8 +10,8 @@ class RecipeHomeViewTest(RecipeTestBase):
     def test_home_view_is_ok(self) -> None:
         view = resolve(reverse("recipes:home"))
 
-        if view.func is not views.home:
-            msg = f"{view.func} is not {views.home}"
+        if view.func.view_class is not views.RecipeListViewHome:
+            msg = f"{view.func.view_class} is not {views.RecipeListViewHome}"
             raise AssertionError(msg)
 
     def test_home_view_returns_status_code_200_ok(self) -> None:

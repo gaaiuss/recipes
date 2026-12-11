@@ -11,8 +11,8 @@ class RecipeSearchViewTest(RecipeTestBase):
         search_url = reverse("recipes:search")
         resolved = resolve(search_url)
 
-        if resolved.func is not views.search:
-            msg = f"{resolved.func} is not {views.search}"
+        if resolved.func.view_class is not views.RecipeListViewSearch:
+            msg = f"{resolved.func.view_class} is not {views.RecipeListViewSearch}"
             raise AssertionError(msg)
 
     def test_recipe_search_loads_correct_template(self) -> None:
@@ -40,10 +40,10 @@ class RecipeSearchViewTest(RecipeTestBase):
         url_path = reverse("recipes:search") + '?q="<Test>"'
         response = self.client.get(url_path)
         content = response.content.decode("utf-8")
-        expected_escaped_title = "Search for &quot;&lt;Test&gt;&quot;"
+        expected_escaped_title = "Search for &#x27;&quot;&lt;Test&gt;&quot;&#x27;"
 
         if expected_escaped_title not in content:
-            msg = f"{expected_escaped_title} not found in content"
+            msg = f"{expected_escaped_title} not found in content '{content}'"
             raise AssertionError(msg)
 
     def test_recipe_search_can_find_recipe_by_title(self) -> None:

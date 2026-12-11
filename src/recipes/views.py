@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any
 from django.db.models import Q
 from django.db.models.query import QuerySet
 from django.http import Http404
-from django.shortcuts import get_list_or_404, get_object_or_404, render
-from django.views.generic import ListView
+from django.shortcuts import get_object_or_404, render
+from django.views.generic import DetailView, ListView
 from dotenv import load_dotenv
 
 from recipes.models import Recipe
@@ -63,6 +63,10 @@ class RecipeListViewCategory(RecipeListViewBase):
 
     def get_queryset(self) -> QuerySet[Any, Any]:
         qs = super().get_queryset()
+
+        if not qs:
+            raise Http404
+
         return qs.filter(
             category__id=self.kwargs.get("category_id"),
         )
@@ -71,18 +75,21 @@ class RecipeListViewCategory(RecipeListViewBase):
         context = super().get_context_data(**kwargs)
         context.update(
             {
-                "title": "Category",
+                "title": f"{context.get('recipes', [])[0].category.name} - Category",
             },
         )
         return context
 
 
 class RecipeListViewSearch(RecipeListViewBase):
-    template_name = "recipes/pages/category.html"
+    template_name = "recipes/pages/search.html"
 
     def get_queryset(self) -> QuerySet[Any, Any]:
         qs = super().get_queryset()
         search_term = self.request.GET.get("q", "").strip()
+
+        if not search_term:
+            raise Http404
 
         return qs.filter(
             Q(
@@ -105,24 +112,10 @@ class RecipeListViewSearch(RecipeListViewBase):
         return context
 
 
-def category(request: HttpRequest, category_id: int) -> HttpResponse:
-    recipes = get_list_or_404(Recipe, category__id=category_id, is_published=True)
-
-    category_name = f"{recipes[0].category.name}"  # type: ignore
-
-    page_object, pagination_range = make_pagination(
-        request=request,
-        queryset=recipes,
-        per_page=PER_PAGE,
-    )
-
-    context = {
-        "recipes": page_object,
-        "pagination_range": pagination_range,
-        "title": category_name,
-    }
-
-    return render(request, "recipes/pages/category.html", context)
+class RecipeDetail(DetailView):
+    model = Recipe
+    context_object_name = "recipe"
+    template_name = "recipes/pages/recipe_detail.html"
 
 
 def recipe_detail(request: HttpRequest, recipe_id: int) -> HttpResponse:
@@ -132,35 +125,3 @@ def recipe_detail(request: HttpRequest, recipe_id: int) -> HttpResponse:
         "is_detail_page": True,
     }
     return render(request, "recipes/pages/recipe_detail.html", context)
-
-
-def search(request: HttpRequest) -> HttpResponse:
-    template_name = "recipes/pages/search.html"
-    search_term = request.GET.get("q", "").strip()
-
-    if not search_term:
-        msg = f"Term {search_term} not found in template {template_name} url"
-        raise Http404(msg)
-
-    recipes = Recipe.objects.filter(
-        Q(
-            Q(title__icontains=search_term) | Q(description__icontains=search_term),
-        ),
-        is_published=True,
-    ).order_by("-id")
-
-    page_object, pagination_range = make_pagination(
-        request=request,
-        queryset=recipes,
-        per_page=PER_PAGE,
-    )
-
-    context = {
-        "title": f"Search for {search_term}",
-        "search_term": search_term,
-        "recipes": page_object,
-        "pagination_range": pagination_range,
-        "additional_url_query": f"&q={search_term}",
-    }
-
-    return render(request=request, template_name=template_name, context=context)

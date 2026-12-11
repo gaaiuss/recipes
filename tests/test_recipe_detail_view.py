@@ -6,15 +6,15 @@ from tests.test_recipe_base import RecipeTestBase
 
 class RecipeDetailViewTest(RecipeTestBase):
     def test_recipe_detail_view_is_ok(self) -> None:
-        view = resolve(reverse("recipes:recipe", kwargs={"recipe_id": 1}))
+        view = resolve(reverse("recipes:recipe", kwargs={"pk": 1}))
 
-        if view.func is not views.recipe_detail:
-            msg = f"{view.func} is not {views.recipe_detail}"
+        if view.func.view_class is not views.RecipeDetail:
+            msg = f"{view.func.view_class} is not {views.RecipeDetail}"
             raise AssertionError(msg)
 
     def test_detail_view_returns_404_if_no_recipes_found(self) -> None:
         response = self.client.get(
-            reverse("recipes:recipe", kwargs={"recipe_id": 1000}),
+            reverse("recipes:recipe", kwargs={"pk": 1000}),
         )
         code = 404
 
@@ -25,7 +25,7 @@ class RecipeDetailViewTest(RecipeTestBase):
     def test_recipe_detail_template_loads_the_correct_recipe(self) -> None:
         title = "Recipe detail page - It loads one recipe"
         recipe = self.make_recipe(title=title)
-        response = self.client.get(reverse("recipes:recipe", kwargs={"recipe_id": 1}))
+        response = self.client.get(reverse("recipes:recipe", kwargs={"pk": 1}))
         content = response.content.decode("utf-8")
 
         if recipe.title not in content:
@@ -36,7 +36,7 @@ class RecipeDetailViewTest(RecipeTestBase):
         recipe = self.make_recipe(is_published=False)
         recipe_id = recipe.id  # type: ignore
         response = self.client.get(
-            reverse("recipes:recipe", kwargs={"recipe_id": recipe_id}),
+            reverse("recipes:recipe", kwargs={"pk": recipe_id}),
         )
         code = 404
 

@@ -20,7 +20,7 @@ class RecipeURLsTest(TestCase):
             raise AssertionError(msg)
 
     def test_recipe_detail_url_is_ok(self) -> None:
-        recipe_detail_url = reverse("recipes:recipe", kwargs={"recipe_id": 1})
+        recipe_detail_url = reverse("recipes:recipe", kwargs={"pk": 1})
         desired_url = "/recipes/recipe/1/"
 
         if recipe_detail_url != desired_url:

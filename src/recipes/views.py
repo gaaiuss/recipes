@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING, Any
 from django.db.models import Q
 from django.db.models.query import QuerySet
 from django.http import Http404
-from django.shortcuts import get_object_or_404, render
 from django.views.generic import DetailView, ListView
 from dotenv import load_dotenv
 
@@ -13,7 +12,6 @@ from utils.pagination import make_pagination
 
 if TYPE_CHECKING:
     from django.db.models.query import QuerySet
-    from django.http import HttpRequest, HttpResponse
 
 load_dotenv()
 
@@ -117,11 +115,16 @@ class RecipeDetail(DetailView):
     context_object_name = "recipe"
     template_name = "recipes/pages/recipe_detail.html"
 
+    def get_queryset(self) -> QuerySet[Any, Any]:
+        qs = super().get_queryset()
+        return qs.filter(is_published=True)
 
-def recipe_detail(request: HttpRequest, recipe_id: int) -> HttpResponse:
-    recipe = get_object_or_404(Recipe, pk=recipe_id, is_published=True)
-    context = {
-        "recipe": recipe,
-        "is_detail_page": True,
-    }
-    return render(request, "recipes/pages/recipe_detail.html", context)
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+
+        context.update(
+            {
+                "is_detail_page": True,
+            },
+        )
+        return context

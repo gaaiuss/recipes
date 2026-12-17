@@ -27,7 +27,11 @@ class RecipeListViewBase(ListView):
 
     def get_queryset(self) -> QuerySet[Any, Any]:
         qs = super().get_queryset()
-        return qs.filter(is_published=True)
+        qs = qs.filter(is_published=True)
+        # Used when you have a many to many relation
+        # return qs.prefetch_related("author", "category")
+
+        return qs.select_related("author", "category")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)

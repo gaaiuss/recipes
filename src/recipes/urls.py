@@ -23,13 +23,14 @@ urlpatterns = [
     path(
         "recipes/api/v1/",
         views.RecipeListViewHomeApi.as_view(),
-        name="recipes_api_v1",
+        name="api_v1",
     ),
     path(
         "recipes/api/v1/<int:pk>/",
         views.RecipeDetailAPI.as_view(),
-        name="recipes_detail_api_v1",
+        name="detail_api_v1",
     ),
+    path("recipes/theory/", views.theory, name="theory"),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

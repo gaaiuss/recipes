@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING, Any
 from django.db.models import Q
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpRequest, JsonResponse
+from django.shortcuts import render
 from django.views.generic import DetailView, ListView
 from dotenv import load_dotenv
 
@@ -18,6 +19,18 @@ if TYPE_CHECKING:
 load_dotenv()
 
 PER_PAGE = int(os.environ.get("PER_PAGE", "6"))
+
+
+def theory(request: HttpRequest) -> HttpResponse:
+    template_name = "recipes/pages/theory.html"
+
+    recipes = Recipe.objects.all()
+
+    print(recipes[0].title)
+
+    context = {"recipes": recipes}
+
+    return render(request=request, template_name=template_name, context=context)
 
 
 class RecipeListViewBase(ListView):

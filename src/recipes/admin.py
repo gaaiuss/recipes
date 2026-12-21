@@ -1,10 +1,20 @@
 from django.contrib import admin
+from django.contrib.contenttypes.admin import GenericStackedInline
 
 from recipes.models import Category, Recipe
+from tag.models import Tag
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin): ...
+
+
+# This is being made to stablish a generic relation with the Tag model so it
+# will appear inside the recipe on the admin area
+class TagInline(GenericStackedInline):
+    model = Tag
+    fields = ("name",)
+    extra = 1
 
 
 @admin.register(Recipe)
@@ -17,3 +27,6 @@ class RecipeAdmin(admin.ModelAdmin):
     list_editable = ("is_published",)
     ordering = ("-id",)
     prepopulated_fields = {"slug": ("title",)}
+
+    # Here we are specifying the generic relation
+    inlines = [TagInline]

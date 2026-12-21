@@ -2,6 +2,7 @@ import os
 from typing import TYPE_CHECKING, Any
 
 from django.db.models import Q
+from django.db.models.aggregates import Count
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
 from django.http import Http404, HttpRequest, JsonResponse
@@ -24,11 +25,11 @@ PER_PAGE = int(os.environ.get("PER_PAGE", "6"))
 def theory(request: HttpRequest) -> HttpResponse:
     template_name = "recipes/pages/theory.html"
 
-    recipes = Recipe.objects.all()
+    recipes = Recipe.objects.get_published()  # Our method from our manager
 
-    print(recipes[0].title)
+    number_of_recipes = recipes.aggregate(number=Count("id"))
 
-    context = {"recipes": recipes}
+    context = {"recipes": recipes, "number_of_recipes": number_of_recipes["number"]}
 
     return render(request=request, template_name=template_name, context=context)
 

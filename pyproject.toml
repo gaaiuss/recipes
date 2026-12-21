@@ -116,6 +116,7 @@ reportUnknownMemberType = "none" # Type of "expand" is partially unknown
 reportUnknownArgumentType = "none" # args and kwargs.
 reportUnknownVariableType = "none" # Type of variable unknown.
 reportFunctionMemberAccess = "none" # Attibute unknown.
+reportAttributeAccessIssue = "none" # Atribute from class unknown.
 
 # ============================================================================
 #                               Tests (Pytest)

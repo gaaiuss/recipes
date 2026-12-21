@@ -1,7 +1,14 @@
+from typing import TYPE_CHECKING, Any
+
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models import F, Value
+from django.db.models.functions import Concat
 from django.urls import reverse
 from django.utils.text import slugify
+
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
 
 
 class Category(models.Model):
@@ -9,6 +16,26 @@ class Category(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class RecipeManager(models.Manager):
+    # Here we are creating a method to get all the published recipes without
+    # the need to filter it inside the views manually.
+    def get_published(self) -> QuerySet[Any, Any]:
+        return (
+            self.filter(is_published=True)
+            .annotate(
+                author_full_name=Concat(
+                    F("author__first_name"),
+                    Value("  "),
+                    F("author__last_name"),
+                    Value("("),
+                    F("author__username"),
+                    Value(")"),
+                ),
+            )
+            .order_by("-id")
+        )
 
 
 class Recipe(models.Model):
@@ -31,6 +58,9 @@ class Recipe(models.Model):
     )
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True)
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+
+    # Here we have our own query manager
+    objects = RecipeManager()
 
     def __str__(self) -> str:
         return self.title

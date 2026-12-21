@@ -7,5 +7,14 @@
 </head>
 <body>
   <h1>Theory</h1>
+
+  <p>{{ number_of_recipes }}</p>
+
+  <ul>
+    {% for recipe in recipes %}
+      <li>{{ recipe.id }} {{ recipe.title }} {{ recipe.author_full_name }}</li>
+    {% endfor %}
+  </ul>
+    
 </body>
 </html>

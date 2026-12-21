@@ -117,6 +117,7 @@ reportUnknownArgumentType = "none" # args and kwargs.
 reportUnknownVariableType = "none" # Type of variable unknown.
 reportFunctionMemberAccess = "none" # Attibute unknown.
 reportAttributeAccessIssue = "none" # Atribute from class unknown.
+reportArgumentType = "none" # To allow elipsis to be used on parameters.
 
 # ============================================================================
 #                               Tests (Pytest)

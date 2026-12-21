@@ -11,6 +11,7 @@ from django.views.generic import DetailView, ListView
 from dotenv import load_dotenv
 
 from recipes.models import Recipe
+from tag.models import Tag
 from utils.pagination import make_pagination
 
 if TYPE_CHECKING:
@@ -45,7 +46,8 @@ class RecipeListViewBase(ListView):
         # Used when you have a many to many relation
         # return qs.prefetch_related("author", "category")
 
-        return qs.select_related("author", "category")
+        qs = qs.select_related("author", "category")
+        return qs.prefetch_related("tags")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
@@ -148,6 +150,30 @@ class RecipeListViewSearch(RecipeListViewBase):
                 "title": f"Search for '{search_term}'",
                 "search_term": search_term,
                 "additional_url_query": f"&q={search_term}",
+            },
+        )
+        return context
+
+
+class RecipeListViewTag(RecipeListViewBase):
+    template_name = "recipes/pages/tag.html"
+
+    def get_queryset(self) -> QuerySet[Any, Any]:
+        qs = super().get_queryset()
+        return qs.filter(tags__slug=self.kwargs.get("slug", ""))
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        page_title = Tag.objects.filter(slug=self.kwargs.get("slug", "")).first()
+
+        if not page_title:
+            page_title = "No recipes found"
+
+        page_title = f"{page_title} - Tag"
+
+        context.update(
+            {
+                "title": page_title,
             },
         )
         return context

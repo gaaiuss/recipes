@@ -30,7 +30,7 @@ class Tag(models.Model):
     content_object = GenericForeignKey("content_type", "object_id")
 
     def __str__(self) -> str:
-        return super().__str__()
+        return self.name
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self.slug:

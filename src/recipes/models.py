@@ -1,6 +1,8 @@
+from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Value
 from django.db.models.functions import Concat
@@ -77,3 +79,18 @@ class Recipe(models.Model):
 
     def get_absolute_url(self) -> str:
         return reverse("recipes:recipe", args=(self.id,))  # type: ignore
+
+    def clean(self) -> None:
+        error_messages = defaultdict(list)
+
+        recipe_from_db = Recipe.objects.filter(
+            title__iexact=self.title,
+        ).first()
+
+        if recipe_from_db and recipe_from_db.pk != self.pk:
+            error_messages["title"].append(
+                "This recipe title already exists.",
+            )
+
+        if error_messages:
+            raise ValidationError(error_messages)

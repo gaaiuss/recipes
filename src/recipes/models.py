@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
 from django.contrib.auth.models import User
-from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from django.db.models import F, Value
 from django.db.models.functions import Concat
@@ -62,12 +61,7 @@ class Recipe(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True)
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
 
-    # Generict relation using our new tag app.
-    tags = GenericRelation(
-        Tag,
-        # This means that we can access any recipe by its tag
-        related_query_name="recipes",
-    )
+    tags = models.ManyToManyField(Tag)
 
     # Here we have our own query manager
     objects = RecipeManager()

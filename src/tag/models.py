@@ -2,32 +2,13 @@ import string
 from random import SystemRandom
 from typing import Any
 
-from django.contrib.contenttypes.fields import GenericForeignKey
-from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.utils.text import slugify
 
 
-# This model is meant to represent a generic relation between the other apps.
 class Tag(models.Model):
     name = models.CharField(max_length=255)
     slug = models.SlugField(unique=True)
-
-    # ------------ Here starts the fields for the generic relation ------------
-
-    # The relation in this case means that the Tag app will be separated from
-    # the rest of the application, so we need to bind another Django model to
-    # stablish this non binded relation, in this case the `ContentType` model.
-
-    # This is the non binded model that we want to fit in here
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-
-    # This is the row id of the model described above.
-    object_id = models.CharField(max_length=255)
-
-    # The field that represents the generic relation that knows the above fields
-    # (content_type and object_id).
-    content_object = GenericForeignKey("content_type", "object_id")
 
     def __str__(self) -> str:
         return self.name

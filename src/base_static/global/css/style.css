@@ -483,6 +483,10 @@ li {
   gap: calc(var(--spacing-gutter-medium) / 2);
 }
 
+.hidden-text {
+  display: none;
+}
+
 @media (max-width: 600px) {
   .main-content-list,
   .form-content-grid {

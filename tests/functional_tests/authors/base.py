@@ -1,18 +1,28 @@
+import os
 import time
 from typing import TYPE_CHECKING
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 
-from utils.browser import make_chrome_browser
+from utils.browser import make_chrome_browser, make_firefox_browser
 
 if TYPE_CHECKING:
     from selenium.webdriver.remote.webelement import WebElement
 
+load_dotenv()
+
+WEB_DRIVER_NAME = os.getenv("WEB_DRIVER_NAME", "")
+
 
 class AuthorsBaseTest(StaticLiveServerTestCase):
     def setUp(self) -> None:
-        self.browser = make_chrome_browser()
+        if WEB_DRIVER_NAME == "chrome":
+            self.browser = make_chrome_browser()
+        else:
+            self.browser = make_firefox_browser()
+
         return super().setUp()
 
     def tearDown(self) -> None:

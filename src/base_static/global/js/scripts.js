@@ -44,3 +44,15 @@ my_scope();
     buttonShowMenu.addEventListener("click", showMenu);
   }
 })();
+
+(() => {
+  const authorsLogoutLinks = document.querySelectorAll(".authors-logout-link");
+  const formLogout = document.querySelectorAll(".form-logout");
+
+  for (const link of authorsLogoutLinks) {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      formLogout.submit();
+    });
+  }
+})();

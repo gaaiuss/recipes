@@ -8,13 +8,8 @@
     will use a form to send a csrf token to prevent a csrf attack in our
     application {% endcomment %}
     {% comment %} Click <a href="{% url 'authors:logout' %}">here</a> to logout. {% endcomment %}  
-    <form class="inline-form" action="{% url 'authors:logout' %}" method="POST">
-      {% csrf_token %}
-      <input type="hidden" name="username" value="{{ request.user.username }}">
-      or
-      <button class="plaintext-button" type="submit">click here</button>
-      to logout.
-    </form>
+    {% include 'authors/partials/_form_logout.html' %}
+    or <a class="authors-logout-link" href="#">click here</a> to logout.
       
   </div>
 {% endif %}
